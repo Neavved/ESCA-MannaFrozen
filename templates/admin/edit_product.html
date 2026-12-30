@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block content %}<div class="page-head"><h1>Edit Produk</h1></div>
+<form method="post" class="panel form-grid">
+<div><label>Nama produk</label><input name="name" value="{{ item.product_name }}" required></div>
+<div><label>Kategori</label><select name="category">{% for c in categories %}<option value="{{ c.id_category }}" {% if c.id_category==item.id_category %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}</select></div>
+<div><label>Harga</label><input type="number" name="price" step="0.01" value="{{ item.selling_price }}" required></div>
+<button>Simpan perubahan</button><a class="btn secondary" href="{{ url_for('products') }}">Batal</a></form>
+
+<div class="panel">
+  <h2>Kelola Barcode Produk</h2>
+  <form method="post" action="{{ url_for('add_product_barcode', item_id=item.id_product) }}" class="form-grid" style="margin-bottom:16px">
+    <div><label>Barcode</label><input name="barcode" required placeholder="Scan atau ketik barcode"></div>
+    <div><label>Label (opsional)</label><input name="label" placeholder="Contoh: PCS / Dus / Internal"></div>
+    <button type="submit">＋ Tambah barcode</button>
+  </form>
+  {% if barcodes %}
+  <div class="table-wrap"><table>
+    <tr><th>Barcode</th><th>Label</th><th>Aksi</th></tr>
+    {% for bc in barcodes %}
+    <tr>
+      <td><span class="barcode-tag">▮ {{ bc.barcode }}</span></td>
+      <td>{{ bc.label or '-' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_product_barcode', item_id=item.id_product, barcode_id=bc.id_barcode) }}" onsubmit="return confirm('Hapus barcode ini?')">
+          <button class="danger" type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}
+  <p class="empty-state">Belum ada barcode untuk produk ini.</p>
+  {% endif %}
+</div>
+{% endblock %}

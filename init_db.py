@@ -2,7 +2,7 @@ import os
 import psycopg2
 from werkzeug.security import generate_password_hash
 
-url = os.getenv("DATABASE_URL", "postgresql://postgres:david@localhost:5432/kasir_db")
+url = os.getenv("DATABASE_URL", "postgresql://postgres:david@localhost:5432/esca")
 conn = psycopg2.connect(url)
 try:
     with conn.cursor() as cur:

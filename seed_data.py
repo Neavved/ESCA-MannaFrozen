@@ -10,7 +10,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import psycopg2
 from werkzeug.security import generate_password_hash
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:david@localhost:5432/kasir_db")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:david@localhost:5432/esca")
 random.seed(20261208)
 today = date.today()
 

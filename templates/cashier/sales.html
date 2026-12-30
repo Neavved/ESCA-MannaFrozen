@@ -1,0 +1,311 @@
+{% extends "base.html" %}{% block content %}
+<div class="pos-page">
+  <div class="page-head pos-head">
+    <div>
+      <h1>Transaksi / POS</h1>
+      <p class="muted">Scan barcode atau cari produk, lalu kelola keranjang lewat bar di bawah.</p>
+    </div>
+  </div>
+
+  <section class="panel pos-search-panel">
+    <form method="post" action="{{ url_for('scan_barcode') }}" id="posSearchForm" class="pos-search-form" autocomplete="off">
+      <div class="pos-search-input-wrap">
+        <span class="pos-search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="text"
+          id="posSearchInput"
+          name="barcode"
+          placeholder="Scan barcode atau cari nama / kategori produk..."
+          autofocus
+          autocomplete="off"
+        >
+        <button type="button" id="posClearBtn" class="pos-clear-btn" title="Bersihkan pencarian" hidden>×</button>
+      </div>
+      <span class="chart-tag pos-match-count" id="posMatchCount">{{ batches|length }} BATCH</span>
+      <button type="submit" class="pos-scan-btn">Scan / Tambah</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <h2>Daftar produk tersedia</h2>
+        <p>Batch dengan tanggal expired terdekat ditampilkan lebih dahulu (FEFO).</p>
+      </div>
+      <span class="chart-tag">{{ batches|length }} BATCH</span>
+    </div>
+    {% if batches %}
+    <div class="product-card-grid" id="productGrid">
+      {% for b in batches %}
+      <article
+        class="product-card"
+        data-name="{{ b.product_name|lower }}"
+        data-category="{{ (b.category_name or '')|lower }}"
+        data-barcodes="{{ (b.barcodes or '')|lower }}"
+        data-batch="{{ b.id_batch }}"
+      >
+        <div class="product-card-top">
+          <span class="product-category">{{ b.category_name or 'Produk' }}</span>
+          <span class="stock-label">{{ b.remaining_stock }} stok</span>
+        </div>
+        <h3>{{ b.product_name }}</h3>
+        <div class="product-price">Rp {{ '{:,.0f}'.format(b.selling_price) }}</div>
+        <div class="product-meta">
+          <span>Batch #{{ b.id_batch }} · Expired {{ b.expiry_date }}</span>
+          {% if b.barcodes %}
+          <span class="barcode-tag">▮ {{ b.barcodes.replace(',', ' · ') }}</span>
+          {% endif %}
+        </div>
+        {% if b.discount_percent > 0 %}
+        <span class="discount-label">Diskon {{ b.discount_percent }}%</span>
+        {% endif %}
+        <form method="post" action="{{ url_for('sales') }}" class="add-cart-form">
+          <input type="hidden" name="batch_id" value="{{ b.id_batch }}">
+          <label>Jumlah</label>
+          <input type="number" name="quantity" min="1" max="{{ b.remaining_stock }}" value="1" required>
+          <button type="submit">＋ Tambah</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty-state" id="posNoResults" hidden>Tidak ada produk yang cocok dengan pencarianmu.</p>
+    {% else %}
+    <p class="empty-state">Belum ada stok yang dapat dijual. Admin perlu mencatat pembelian terlebih dahulu.</p>
+    {% endif %}
+  </section>
+
+  <section class="surface table-panel history-dropdown">
+    <details>
+      <summary>
+        <span><b>Riwayat transaksi</b><small>20 transaksi terakhir yang kamu proses</small></span>
+        <span class="dropdown-hint">Klik untuk melihat ▾</span>
+      </summary>
+      {% if history %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Waktu</th>
+              <th>Kasir</th>
+              <th>Metode pembayaran</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in history %}
+            <tr>
+              <td><b>#{{ s.id_sale }}</b></td>
+              <td>{{ s.sale_date }}</td>
+              <td>{{ s.username }}</td>
+              <td>{{ s.payment_method|upper }}</td>
+              <td>Rp {{ '{:,.0f}'.format(s.total) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">Belum ada transaksi.</p>
+      {% endif %}
+    </details>
+  </section>
+</div>
+
+<div class="pos-cart-backdrop" id="cartBackdrop" hidden></div>
+
+<aside class="pos-cart-dock" id="posCartDock" aria-label="Keranjang belanja">
+  <div class="pos-cart-drawer" id="posCartDrawer" hidden>
+    <div class="pos-cart-drawer-head">
+      <div>
+        <strong>Detail Keranjang</strong>
+        <small>{{ cart_summary.sku_count }} item · {{ cart_summary.total_qty }} unit</small>
+      </div>
+      <button type="button" class="secondary pos-drawer-close" id="cartCloseBtn">Tutup ▾</button>
+    </div>
+
+    <div class="pos-cart-drawer-body">
+      {% if cart_items %}
+      <div class="pos-cart-list">
+        {% for item in cart_items %}
+        <div class="pos-cart-row">
+          <div class="pos-cart-row-info">
+            <b>{{ item.product_name }}</b>
+            <small>
+              Batch #{{ item.id_batch }} · Exp {{ item.expiry_date }}
+              {% if item.discount_percent > 0 %}
+              · <span class="pos-inline-discount">Diskon {{ item.discount_percent }}%</span>
+              {% endif %}
+            </small>
+            <div class="pos-cart-row-unit">
+              Rp {{ '{:,.0f}'.format(item.selling_price) }} / unit
+            </div>
+          </div>
+
+          <div class="pos-cart-row-controls">
+            <div class="pos-qty-stepper">
+              <form method="post" action="{{ url_for('update_cart') }}">
+                <input type="hidden" name="batch_id" value="{{ item.id_batch }}">
+                <input type="hidden" name="delta" value="-1">
+                <button type="submit" class="pos-qty-btn" title="Kurangi 1">−</button>
+              </form>
+              <span class="pos-qty-val">{{ item.cart_quantity }}</span>
+              <form method="post" action="{{ url_for('update_cart') }}">
+                <input type="hidden" name="batch_id" value="{{ item.id_batch }}">
+                <input type="hidden" name="delta" value="1">
+                <button type="submit" class="pos-qty-btn" title="Tambah 1" {% if item.cart_quantity >= item.remaining_stock %}disabled{% endif %}>＋</button>
+              </form>
+            </div>
+            <div class="pos-cart-row-total">Rp {{ '{:,.0f}'.format(item.line_total) }}</div>
+            <form method="post" action="{{ url_for('remove_cart_item') }}">
+              <input type="hidden" name="batch_id" value="{{ item.id_batch }}">
+              <button type="submit" class="danger pos-remove-btn" title="Hapus item">Hapus</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty-state pos-cart-empty">Keranjang masih kosong. Scan barcode atau pilih produk di atas.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="pos-cart-bar">
+    <button type="button" class="pos-cart-toggle" id="cartToggleBtn" aria-expanded="false" aria-controls="posCartDrawer">
+      <span class="pos-cart-icon-wrap">
+        <span aria-hidden="true">🛒</span>
+        <span class="pos-cart-badge">{{ cart_summary.total_qty }}</span>
+      </span>
+      <span class="pos-cart-meta">
+        <b>Keranjang ({{ cart_summary.sku_count }})</b>
+        <small>
+          {% if cart_summary.total_discount > 0 %}
+            Diskon -Rp {{ '{:,.0f}'.format(cart_summary.total_discount) }}
+          {% else %}
+            {{ cart_summary.total_qty }} unit dipilih
+          {% endif %}
+        </small>
+      </span>
+      <span class="pos-cart-chevron" id="cartChevron">▲</span>
+    </button>
+
+    <div class="pos-cart-bar-right">
+      <div class="pos-cart-total-box">
+        <small>Total Bayar</small>
+        <strong>Rp {{ '{:,.0f}'.format(cart_summary.grand_total) }}</strong>
+      </div>
+      {% if cart_items %}
+      <a class="primary-btn pos-checkout-btn" href="{{ url_for('checkout') }}">Checkout →</a>
+      {% else %}
+      <span class="primary-btn pos-checkout-btn is-disabled" aria-disabled="true">Checkout →</span>
+      {% endif %}
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  // === Search & Barcode Filter ===
+  const searchForm = document.getElementById('posSearchForm');
+  const searchInput = document.getElementById('posSearchInput');
+  const clearBtn = document.getElementById('posClearBtn');
+  const matchCount = document.getElementById('posMatchCount');
+  const noResults = document.getElementById('posNoResults');
+  const cards = Array.from(document.querySelectorAll('#productGrid .product-card'));
+
+  const barcodeSet = new Set();
+  cards.forEach(card => {
+    const raw = (card.dataset.barcodes || '').trim();
+    if (!raw) return;
+    raw.split(',').forEach(code => {
+      const clean = code.trim().toLowerCase();
+      if (clean) barcodeSet.add(clean);
+    });
+  });
+
+  function applyFilter() {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    clearBtn.hidden = !q;
+    let visible = 0;
+    cards.forEach(card => {
+      const hay = [
+        card.dataset.name || '',
+        card.dataset.category || '',
+        card.dataset.barcodes || '',
+        '#' + (card.dataset.batch || ''),
+        card.dataset.batch || ''
+      ].join(' ');
+      const ok = !q || hay.includes(q);
+      card.hidden = !ok;
+      if (ok) visible++;
+    });
+    if (matchCount) {
+      matchCount.textContent = q ? `${visible} HASIL` : `${cards.length} BATCH`;
+    }
+    if (noResults) {
+      noResults.hidden = !(q && visible === 0);
+    }
+    return visible;
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilter();
+      searchInput.focus();
+    });
+    searchForm.addEventListener('submit', (e) => {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      if (!q) {
+        e.preventDefault();
+        return;
+      }
+      const visible = applyFilter();
+      // Kirim ke endpoint /sales/scan jika barcode cocok persis atau tidak ada kartu yang cocok (barcode belum terdaftar)
+      if (barcodeSet.has(q) || visible === 0) {
+        return;
+      }
+      // Jika sedang mencari nama produk biasa, tetap filter tanpa error barcode
+      e.preventDefault();
+    });
+  }
+
+  // === Majoo-style Bottom Cart Drawer ===
+  const drawer = document.getElementById('posCartDrawer');
+  const backdrop = document.getElementById('cartBackdrop');
+  const toggleBtn = document.getElementById('cartToggleBtn');
+  const closeBtn = document.getElementById('cartCloseBtn');
+  const chevron = document.getElementById('cartChevron');
+  const STORAGE_KEY = 'esca_pos_cart_open';
+
+  function setDrawerOpen(open) {
+    if (!drawer) return;
+    drawer.hidden = !open;
+    backdrop.hidden = !open;
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    chevron.textContent = open ? '▼' : '▲';
+    try {
+      sessionStorage.setItem(STORAGE_KEY, open ? '1' : '0');
+    } catch (_) {}
+  }
+
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved === '1' && {{ 'true' if cart_items else 'false' }}) {
+      setDrawerOpen(true);
+    }
+  } catch (_) {}
+
+  toggleBtn.addEventListener('click', () => setDrawerOpen(drawer.hidden));
+  closeBtn.addEventListener('click', () => setDrawerOpen(false));
+  backdrop.addEventListener('click', () => setDrawerOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) setDrawerOpen(false);
+  });
+})();
+</script>
+{% endblock %}

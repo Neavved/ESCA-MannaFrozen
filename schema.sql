@@ -78,6 +78,16 @@ CREATE TABLE IF NOT EXISTS stock_movements (
 CREATE INDEX IF NOT EXISTS idx_batches_expiry ON product_batches(expiry_date);
 CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(sale_date);
 
+CREATE TABLE IF NOT EXISTS product_barcodes (
+    id_barcode SERIAL PRIMARY KEY,
+    id_product INT NOT NULL REFERENCES products(id_product) ON DELETE CASCADE,
+    barcode VARCHAR(64) UNIQUE NOT NULL,
+    label VARCHAR(50),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_barcodes_product ON product_barcodes(id_product);
+
 
 -- Migrasi aman untuk database lama yang tabel sales-nya sudah dibuat.
 ALTER TABLE sales

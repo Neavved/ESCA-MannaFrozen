@@ -54,3 +54,86 @@
 .checkout-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
 .payment-note{font-size:10px;margin-top:13px;line-height:1.5}
 @media(max-width:700px){.payment-options{grid-template-columns:1fr}.cart-footer{align-items:flex-start;flex-direction:column}.checkout-actions{flex-direction:column-reverse}.checkout-actions>*{width:100%}.history-dropdown details>summary{padding:15px}.dropdown-hint{font-size:9px}}
+
+
+/* POS: Search & Barcode bar, badge barcode, dan keranjang bar bawah ala Majoo */
+[hidden]{display:none!important}
+.pos-page{padding-bottom:108px}
+.pos-head{margin-bottom:14px}
+.pos-search-panel{padding:14px 16px;position:sticky;top:10px;z-index:20}
+.pos-search-form{display:flex;align-items:center;gap:10px}
+.pos-search-input-wrap{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+.pos-search-icon{position:absolute;left:13px;font-size:16px;color:#858ba1;pointer-events:none}
+.pos-search-input-wrap input{padding:12px 38px 12px 38px;font-size:12px;border-radius:10px;background:#f8f9fd;border-color:#e2e5f0}
+.pos-search-input-wrap input:focus{background:#fff}
+.pos-clear-btn{position:absolute;right:8px;width:26px;height:26px;padding:0;border-radius:50%;background:#e8eaf3;color:#555c74;font-size:16px;line-height:1}
+.pos-clear-btn:hover{background:#dcdfec}
+.pos-match-count{white-space:nowrap}
+.pos-scan-btn{padding:12px 16px;border-radius:10px}
+.barcode-tag{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:#4f5872;background:#f2f4fa;border:1px solid #e4e7f2;padding:3px 7px;border-radius:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.pos-cart-backdrop{position:fixed;inset:0;background:rgba(20,24,42,.28);backdrop-filter:blur(2px);z-index:40}
+.pos-cart-dock{position:fixed;left:248px;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;pointer-events:none}
+.pos-cart-drawer,.pos-cart-bar{pointer-events:auto}
+.pos-cart-drawer{margin:0 24px 0 24px;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -14px 36px rgba(24,30,62,.14);max-height:54vh;display:flex;flex-direction:column;overflow:hidden}
+.pos-cart-drawer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:#fafbff}
+.pos-cart-drawer-head strong{display:block;font:800 14px 'Plus Jakarta Sans';color:var(--ink)}
+.pos-cart-drawer-head small{font-size:10px;color:var(--muted)}
+.pos-drawer-close{padding:8px 12px}
+.pos-cart-drawer-body{overflow-y:auto;padding:8px 20px 14px}
+.pos-cart-list{display:grid;gap:0}
+.pos-cart-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #f0f2f7}
+.pos-cart-row:last-child{border-bottom:0}
+.pos-cart-row-info{min-width:0;flex:1}
+.pos-cart-row-info b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.pos-cart-row-info small{display:block;font-size:10px;color:var(--muted)}
+.pos-cart-row-unit{font-size:10px;color:#5f6780;margin-top:4px;font-weight:600}
+.pos-inline-discount{color:#d46c4e;font-weight:700}
+.pos-cart-row-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.pos-qty-stepper{display:inline-flex;align-items:center;border:1px solid #e0e3ec;border-radius:9px;background:#fff;overflow:hidden}
+.pos-qty-stepper form{margin:0}
+.pos-qty-btn{width:32px;height:32px;padding:0;border-radius:0;background:#f4f5fa;color:var(--ink);font-size:15px;font-weight:700}
+.pos-qty-btn:hover{background:#e7eafe;color:var(--primary)}
+.pos-qty-btn:disabled{opacity:.4;cursor:not-allowed}
+.pos-qty-val{min-width:34px;text-align:center;font-weight:800;font-size:12px;color:var(--ink)}
+.pos-cart-row-total{min-width:98px;text-align:right;font:800 13px 'Plus Jakarta Sans';color:var(--ink)}
+.pos-remove-btn{padding:7px 10px}
+.pos-cart-empty{padding:26px 0;text-align:center}
+
+.pos-cart-bar{background:#20243a;color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 -8px 28px rgba(16,20,40,.22);border-top:1px solid #2e3452}
+.pos-cart-toggle{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12);padding:9px 14px;border-radius:11px;display:inline-flex;align-items:center;gap:12px;text-align:left}
+.pos-cart-toggle:hover{background:rgba(255,255,255,.14)}
+.pos-cart-icon-wrap{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:rgba(124,135,255,.22);font-size:17px}
+.pos-cart-badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#27bd91;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid #20243a}
+.pos-cart-meta b,.pos-cart-meta small{display:block;line-height:1.25}
+.pos-cart-meta b{font-size:12px;color:#fff}
+.pos-cart-meta small{font-size:10px;color:#b8bdd0;font-weight:500}
+.pos-cart-chevron{font-size:10px;color:#9ea7ff;margin-left:4px}
+.pos-cart-bar-right{display:flex;align-items:center;gap:16px}
+.pos-cart-total-box{text-align:right}
+.pos-cart-total-box small{display:block;font-size:10px;color:#b8bdd0}
+.pos-cart-total-box strong{font:800 19px 'Plus Jakarta Sans';color:#fff;letter-spacing:-.4px}
+.pos-checkout-btn{padding:12px 22px;border-radius:10px;font-size:12px;background:linear-gradient(135deg,#6673f2,#4f5cd6);box-shadow:0 6px 18px rgba(88,101,223,.38)}
+.pos-checkout-btn.is-disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+@media(max-width:1050px){
+  .pos-cart-dock{left:215px}
+  .pos-cart-drawer{margin:0 14px}
+  .pos-cart-bar{padding:12px 16px}
+}
+@media(max-width:680px){
+  .pos-page{padding-bottom:136px}
+  .pos-search-form{flex-wrap:wrap}
+  .pos-match-count{display:none}
+  .pos-scan-btn{width:100%}
+  .pos-cart-dock{left:0}
+  .pos-cart-drawer{margin:0;border-radius:16px 16px 0 0;max-height:60vh}
+  .pos-cart-row{flex-direction:column;align-items:stretch;gap:10px}
+  .pos-cart-row-controls{justify-content:space-between}
+  .pos-cart-bar{flex-wrap:wrap;gap:10px;padding:11px 14px}
+  .pos-cart-toggle{flex:1}
+  .pos-cart-bar-right{width:100%;justify-content:space-between}
+  .pos-cart-total-box{text-align:left}
+  .pos-cart-total-box strong{font-size:17px}
+  .pos-checkout-btn{padding:11px 18px}
+}
